@@ -1,0 +1,43 @@
+[
+    {
+        "myTypeOne": {
+            "propA": true,
+            "propB": 1,
+            "propC": []
+        }
+    },
+    {
+        "myTypeOne": {
+            "propA": false,
+            "propB": 2,
+            "propC": [
+                1,
+                2,
+                3
+            ]
+        }
+    },
+    {
+        "someNewType": {
+            "a": 1,
+            "b": "text",
+            "c": [
+                1,
+                2,
+                3
+            ],
+            "d": {
+                "x": true,
+                "y": false
+            }
+        }
+    },
+    {
+        "myTypeTwo": {
+            "someNewProp": "hello",
+            "someObject": {
+                "anotherProp": "bye"
+            }
+        }
+    }
+]

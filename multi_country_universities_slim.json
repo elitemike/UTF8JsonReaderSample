@@ -19,7 +19,6 @@
         ],
         "name": "Marywood University",
         "alpha_two_code": "US"
-
       },
       {
         "state-province": null,
@@ -43,7 +42,8 @@
           }
         ]
       }
-    ]
+    ],
+    "order": 2
   },
   {
     "name": "France",

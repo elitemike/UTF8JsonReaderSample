@@ -14,16 +14,30 @@ static async Task Run()
     // MySample();
     // await new AsyncUniversityReader().RunSample();
 
-    var countryReader = new AsyncMultiCountryReader();
-
-    await foreach (var country in countryReader.ReadCountries())
+    await foreach (var item in new EntityReader().Read("arrayOfTypes.json"))
     {
-        Console.WriteLine($"country {country.Name}");
-        await foreach (var university in country.ReadUniversities())
-        {
-            Console.WriteLine($"university {university.Name}");
-        }
+        Console.WriteLine(item);
     }
+
+    // var countryReader = new AsyncMultiCountryReader();
+    // try
+    // {
+    //     await foreach (var country in countryReader.ReadCountries())
+    //     {
+    //         Console.WriteLine($"country {country.Name}");
+    //         await foreach (var university in country.ReadUniversities())
+    //         {
+    //             Console.WriteLine($"university {university.Name}");
+    //         }
+
+    //         Console.WriteLine("Post Universities for each");
+    //     }
+    // }
+    // catch (Exception e)
+    // {
+    //     Console.WriteLine(e.Message);
+    // }
+
 }
 
 static void MySample()

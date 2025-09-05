@@ -102,10 +102,12 @@ namespace JsonReader
                 await ReadStream();
                 (country, bytesConsumed) = ReadCountry(buffer.AsSpan(0, currentDataSize), isFinalBlock, ref state);
 
+                Console.WriteLine("Read Country Done");
                 UpdateBufferPostRead();
 
                 if (isFinalBlock || country == null)
                 {
+                    Console.WriteLine("is final block");
                     break;
                 }
 
@@ -113,7 +115,7 @@ namespace JsonReader
                 //try
                 //{
                 //    await ReadStream();
-  
+
                 //    (country, bytesConsumed) = ReadCountry(buffer.AsSpan(0, currentDataSize), isFinalBlock, ref state);
 
                 //    UpdateBufferPostRead();
@@ -123,7 +125,7 @@ namespace JsonReader
                 //        break;
                 //    }
 
-                  
+
                 //}
                 //catch (Exception ex)
                 //{
@@ -135,7 +137,6 @@ namespace JsonReader
                 //}
 
                 yield return country;
-
             }
         }
 
@@ -146,13 +147,14 @@ namespace JsonReader
             isFinalBlock = currentDataSize == 0;
         }
 
-         public void UpdateBufferPostRead()
+        public void UpdateBufferPostRead()
         {
             leftOver = currentDataSize - (int)bytesConsumed;
             if (leftOver != 0)
             {
                 buffer.AsSpan(currentDataSize - leftOver, leftOver).CopyTo(buffer);
-            }            
+            }
+            Console.WriteLine($"left over bytes {leftOver}");
         }
 
 
@@ -162,7 +164,7 @@ namespace JsonReader
             Country? country = null;
 
             var needsRead = true;
-           
+
             while (needsRead && json.Read())
             {
                 JsonTokenType tokenType = json.TokenType;
@@ -180,8 +182,8 @@ namespace JsonReader
 
                             needsRead = false;
                         }
-                  
                         break;
+
                 }
             }
 
@@ -192,12 +194,19 @@ namespace JsonReader
                 JsonTokenType tokenType = json.TokenType;
 
                 switch (tokenType)
-                {                   
+                {
                     case JsonTokenType.PropertyName:
                         if (json.ValueSpan.SequenceEqual(Country.Universities_UTF8))
-                        {                          
+                        {
                             needsRead = false;
                         }
+                        else if (json.ValueSpan.SequenceEqual(Country.Order_UTF8))
+                        {
+                            json.Read();
+                            country.Order = json.GetInt16();
+                            needsRead = false;
+                        }
+
                         break;
                 }
             }
@@ -207,13 +216,16 @@ namespace JsonReader
     }
 
 
-    public class Country {
+    public class Country
+    {
         private AsyncMultiCountryReader countryReader { get; set; }
 
         public static readonly byte[] Name_UTF8 = Encoding.UTF8.GetBytes("name");
         public static readonly byte[] Universities_UTF8 = Encoding.UTF8.GetBytes("universities");
         public string Name { get; set; }
         // private AsyncUniversityReader universityReader = new AsyncUniversityReader();
+        public static readonly byte[] Order_UTF8 = Encoding.UTF8.GetBytes("order");
+        public int Order { get; set; }
 
         public Country(AsyncMultiCountryReader countryReader)
         {
@@ -236,9 +248,10 @@ namespace JsonReader
                 await countryReader.ReadStream();
 
                 //(university, countryReader.bytesConsumed) = reader.ReadUniversity(countryReader.buffer.AsSpan(0, countryReader.currentDataSize), countryReader.isFinalBlock, ref countryReader.state, countryReader);
-               
+
                 (university, countryReader.bytesConsumed) = ReadUniversitiesArrayItems(countryReader.buffer.AsSpan(0, countryReader.currentDataSize), countryReader.isFinalBlock, ref countryReader.state, countryReader);
 
+                Console.WriteLine("Post read array items");
                 countryReader.UpdateBufferPostRead();
 
 
@@ -262,7 +275,7 @@ namespace JsonReader
             }
             else
             {
-                Console.WriteLine("End of universities");                
+                Console.WriteLine("End of universities");
             }
 
             return (null, json.BytesConsumed);
